@@ -3,7 +3,7 @@
 **When a card payment is declined, should you retry it, and when?**
 A machine-learning model scores ten possible retry times for each declined transaction and recommends the best one, or recommends not retrying at all.
 
-**Live demo:** `https://<your-github-username>.github.io/payment-decline-recovery/` (see [Deployment](#9-deployment))
+**Live demo:** `https://vishalinvincible.github.io/payment-decline-recovery/` (see [Deployment](#9-deployment))
 
 ![Model selection](docs/figures/model_selection.png)
 
@@ -275,7 +275,7 @@ This works because scoring does not need Python. After training, `train_final.py
 
 1. Push this repo to GitHub.
 2. Repo **Settings → Pages → Build and deployment**: source *Deploy from a branch*, branch `main`, folder `/docs`.
-3. After about a minute the site is live at `https://<your-username>.github.io/payment-decline-recovery/`.
+3. After about a minute the site is live at `https://vishalinvincible.github.io/payment-decline-recovery/`.
 4. On your personal website, link to it or embed it with an `<iframe>`.
 
 To update the model: re-run `python src/train_final.py`, commit the new `docs/model.json` and `docs/results.json`, and push.
