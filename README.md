@@ -290,7 +290,7 @@ To update the model: re-run `python src/train_final.py`, commit the new `docs/mo
 
 ### What production would look like
 
-A merchant system would not use a web page. It would look like this:
+A merchant system would not use a web page. **A worked, tested implementation of everything below is in [`production/`](production/README.md)**: SQL training table, guardrails, batch scorer with shadow mode and fallback, off-policy evaluation, A/B sizing, monitoring and a rollout runbook. In outline:
 
 - **Scoring service:** a batch job or API call that scores each new decline at all ten delays and writes a "retry at" time to the billing system's scheduler.
 - **Compliance layer** in front of the model, enforcing network and regulatory retry limits. The model suggests, rules decide.
@@ -337,5 +337,6 @@ docs/                     the deployed site (GitHub Pages root)
 reports/                  eda_summary.json, model_selection.json, test_results.json
 data/sample_declines.csv  3,000-row sample for browsing
 tests/check_js_parity.js  JS vs scikit-learn prediction check
+production/               path to production: sql/, serving/, experiments/, monitoring/, RUNBOOK.md
 .github/workflows/ci.yml  runs the parity check on every push
 ```

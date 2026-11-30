@@ -1,0 +1,161 @@
+[
+ {
+  "label": "healthy week (held-out test period)",
+  "rows": 8000,
+  "overall_observed": 0.34625,
+  "overall_predicted": 0.3398778765125891,
+  "calibration_error": 0.008335372018413844,
+  "feature_psi": {
+   "amount": 0.0014,
+   "customer_tenure_months": 0.0008,
+   "delay_hours": 0.0021,
+   "decline_code": 0.0003,
+   "merchant_category": 0.0002,
+   "card_type": 0.0003,
+   "is_recurring": 0.0,
+   "prior_retries": 0.0006,
+   "retry_is_payday": 0.0017
+  },
+  "by_code": {
+   "cvv_mismatch": {
+    "n": 570.0,
+    "observed": 0.0649,
+    "predicted": 0.0535,
+    "reference_rate": 0.0561,
+    "gap_vs_prediction": 0.0114
+   },
+   "do_not_honor": {
+    "n": 2053.0,
+    "observed": 0.3415,
+    "predicted": 0.3426,
+    "reference_rate": 0.3344,
+    "gap_vs_prediction": -0.0012
+   },
+   "exceeds_limit": {
+    "n": 659.0,
+    "observed": 0.4416,
+    "predicted": 0.4275,
+    "reference_rate": 0.4202,
+    "gap_vs_prediction": 0.0141
+   },
+   "expired_card": {
+    "n": 810.0,
+    "observed": 0.0111,
+    "predicted": 0.0085,
+    "reference_rate": 0.0085,
+    "gap_vs_prediction": 0.0026
+   },
+   "insufficient_funds": {
+    "n": 2135.0,
+    "observed": 0.4909,
+    "predicted": 0.4737,
+    "reference_rate": 0.4784,
+    "gap_vs_prediction": 0.0172
+   },
+   "issuer_unavailable": {
+    "n": 744.0,
+    "observed": 0.8616,
+    "predicted": 0.8543,
+    "reference_rate": 0.8593,
+    "gap_vs_prediction": 0.0073
+   },
+   "lost_stolen": {
+    "n": 244.0,
+    "observed": 0.0041,
+    "predicted": 0.0019,
+    "reference_rate": 0.0011,
+    "gap_vs_prediction": 0.0022
+   },
+   "suspected_fraud": {
+    "n": 785.0,
+    "observed": 0.0535,
+    "predicted": 0.0627,
+    "reference_rate": 0.0602,
+    "gap_vs_prediction": -0.0092
+   }
+  },
+  "alerts": [],
+  "status": "OK"
+ },
+ {
+  "label": "drifted week (issuer change + mix shift)",
+  "rows": 8000,
+  "overall_observed": 0.319875,
+  "overall_predicted": 0.34632059433797197,
+  "calibration_error": 0.02728375675382814,
+  "feature_psi": {
+   "amount": 0.0009,
+   "customer_tenure_months": 0.0011,
+   "delay_hours": 0.0009,
+   "decline_code": 0.0419,
+   "merchant_category": 0.0008,
+   "card_type": 0.0198,
+   "is_recurring": 0.0007,
+   "prior_retries": 0.0006,
+   "retry_is_payday": 0.0
+  },
+  "by_code": {
+   "cvv_mismatch": {
+    "n": 499.0,
+    "observed": 0.0681,
+    "predicted": 0.0565,
+    "reference_rate": 0.0561,
+    "gap_vs_prediction": 0.0116
+   },
+   "do_not_honor": {
+    "n": 1866.0,
+    "observed": 0.3564,
+    "predicted": 0.3412,
+    "reference_rate": 0.3344,
+    "gap_vs_prediction": 0.0152
+   },
+   "exceeds_limit": {
+    "n": 582.0,
+    "observed": 0.4278,
+    "predicted": 0.4332,
+    "reference_rate": 0.4202,
+    "gap_vs_prediction": -0.0053
+   },
+   "expired_card": {
+    "n": 638.0,
+    "observed": 0.0125,
+    "predicted": 0.0087,
+    "reference_rate": 0.0085,
+    "gap_vs_prediction": 0.0038
+   },
+   "insufficient_funds": {
+    "n": 2907.0,
+    "observed": 0.355,
+    "predicted": 0.4402,
+    "reference_rate": 0.4784,
+    "gap_vs_prediction": -0.0852
+   },
+   "issuer_unavailable": {
+    "n": 609.0,
+    "observed": 0.8654,
+    "predicted": 0.8623,
+    "reference_rate": 0.8593,
+    "gap_vs_prediction": 0.003
+   },
+   "lost_stolen": {
+    "n": 224.0,
+    "observed": 0.0,
+    "predicted": 0.002,
+    "reference_rate": 0.0011,
+    "gap_vs_prediction": -0.002
+   },
+   "suspected_fraud": {
+    "n": 675.0,
+    "observed": 0.0652,
+    "predicted": 0.0635,
+    "reference_rate": 0.0602,
+    "gap_vs_prediction": 0.0017
+   }
+  },
+  "alerts": [
+   "WATCH calibration error 0.027",
+   "ACT  insufficient_funds: observed 35.5% vs predicted 44.0% (n=2907)"
+  ],
+  "status": "ACT"
+ }
+]
