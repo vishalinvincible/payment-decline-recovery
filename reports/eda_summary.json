@@ -1,0 +1,40 @@
+{
+ "rows": {
+  "train": 116178,
+  "validation": 41334,
+  "test": 42488
+ },
+ "missing_values": 0,
+ "overall_retry_success": 0.3379,
+ "amount_quantiles": {
+  "0.01": 4.55,
+  "0.25": 19.66,
+  "0.5": 41.37,
+  "0.75": 93.26,
+  "0.99": 944.5
+ },
+ "duplicate_rows": 0,
+ "recovery_by_code": {
+  "lost_stolen": 0.0011,
+  "expired_card": 0.0085,
+  "cvv_mismatch": 0.0561,
+  "suspected_fraud": 0.0602,
+  "do_not_honor": 0.3344,
+  "exceeds_limit": 0.4202,
+  "insufficient_funds": 0.4784,
+  "issuer_unavailable": 0.8593
+ },
+ "insufficient_funds_payday_lift_pts": 26.8,
+ "logged_delay_share_pct": {
+  "1": 5.0,
+  "3": 5.0,
+  "6": 7.9,
+  "12": 10.1,
+  "24": 29.8,
+  "48": 10.0,
+  "72": 12.0,
+  "120": 5.1,
+  "168": 12.1,
+  "336": 2.9
+ }
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decline Recovery Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one-column reading page; the tool is a two-pane form/result block, then evidence, then method. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#0f1b2d; --muted:#586577; --line:#dbe1e9;
+  --accent:#0b6e6e; --accent-soft:#dff0ee; --base:#9aa6b5;
+  --good:#1a7f4b; --warn:#a85a07; --bad:#b42318; --bad-soft:#fbe9e7;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c131b; --surface:#131c27; --ink:#e7edf5; --muted:#92a0b2; --line:#24313f;
+    --accent:#45c3b1; --accent-soft:#12302f; --base:#5b6b7e;
+    --good:#4cc38a; --warn:#e0a04a; --bad:#f07a6e; --bad-soft:#3a1c19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c131b; --surface:#131c27; --ink:#e7edf5; --muted:#92a0b2; --line:#24313f;
+  --accent:#45c3b1; --accent-soft:#12302f; --base:#5b6b7e;
+  --good:#4cc38a; --warn:#e0a04a; --bad:#f07a6e; --bad-soft:#3a1c19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{padding:40px 0 24px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.12;margin:8px 0 12px;font-weight:600;text-wrap:balance}
+.lede{max-width:66ch;color:var(--muted);margin:0;font-size:17px}
+h2{font-size:22px;font-weight:600;margin:0 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0 0 8px}
+section{padding:28px 0}
+.sub{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.tool{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:12px}
+label,.lab{font-size:13px;font-weight:500;color:var(--muted);display:block;margin-bottom:4px}
+select,input[type=number],input[type=datetime-local]{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:40px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:400;margin:0}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.presets button:hover{border-color:var(--accent)}
+.verdict{border-radius:8px;padding:16px;background:var(--accent-soft);border:1px solid transparent;margin-bottom:16px}
+.verdict.stop{background:var(--bad-soft)}
+.verdict .tag{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.verdict.stop .tag{color:var(--bad)}
+.verdict .big{font-size:24px;font-weight:600;margin:4px 0 2px;text-wrap:balance}
+.verdict p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media (max-width:520px){.stats{grid-template-columns:1fr}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px}
+.bar .name{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar .track{background:var(--bg);border-radius:4px;height:20px;position:relative;overflow:hidden}
+.bar .fill{height:100%;background:var(--base);border-radius:4px}
+.bar.best .fill{background:var(--accent)}
+.bar .pct{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.bar.best .name,.bar.best .pct{color:var(--ink);font-weight:500}
+.bar .when{display:block;font-size:11px;color:var(--muted);font-family:var(--font);font-weight:400}
+.legend{font-size:12.5px;color:var(--muted);margin-top:12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.hl td{font-weight:600;color:var(--accent)}
+.headline{font-size:clamp(22px,3.5vw,30px);font-weight:600;line-height:1.25;margin:0 0 14px;text-wrap:balance}
+.headline em{font-style:normal;color:var(--accent)}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:6px 0}
+.muted{color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+code{font-family:var(--mono);font-size:.9em;background:var(--bg);padding:1px 5px;border-radius:4px}
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.pipeline{grid-template-columns:1fr}}
+.pipeline .card{padding:14px}
+.pipeline .card p{margin:0;font-size:14px;color:var(--muted)}
+.stepno{font-family:var(--mono);font-size:12px;color:var(--accent)}
+footer{padding:24px 0 48px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="kicker">Portfolio project · Payments ML</div>
+  <h1>Decline Recovery Predictor</h1>
+  <p class="lede">When a card payment is declined, when should you retry it, and is a retry worth sending at all? Enter a declined transaction below. A gradient-boosted model scores ten possible retry times and recommends one.</p>
+</header>
+
+<section id="tool" style="padding-top:8px">
+  <div class="tool">
+    <div class="card">
+      <h3>Declined transaction</h3>
+      <div class="presets" role="group" aria-label="Example scenarios">
+        <button type="button" data-preset="funds">Insufficient funds</button>
+        <button type="button" data-preset="outage">Issuer outage</button>
+        <button type="button" data-preset="soft">Generic soft decline</button>
+        <button type="button" data-preset="expired">Expired card</button>
+      </div>
+      <form id="f" autocomplete="off" onsubmit="return false">
+        <div>
+          <label for="code">Decline reason</label>
+          <select id="code"></select>
+        </div>
+        <div class="row2">
+          <div><label for="amount">Amount (USD)</label><input id="amount" type="number" min="1" max="5000" step="0.01" value="62"></div>
+          <div><label for="merchant">Merchant type</label>
+            <select id="merchant">
+              <option value="subscription">Subscription</option><option value="ecommerce">E-commerce</option>
+              <option value="travel">Travel</option><option value="gaming">Gaming</option><option value="utilities">Utilities</option>
+            </select></div>
+        </div>
+        <div class="row2">
+          <div><label for="card">Card type</label>
+            <select id="card"><option value="credit">Credit</option><option value="debit" selected>Debit</option><option value="prepaid">Prepaid</option></select></div>
+          <div><label for="prior">Failed retries so far</label>
+            <select id="prior"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label for="tenure">Customer tenure (months)</label><input id="tenure" type="number" min="0" max="120" step="1" value="14"></div>
+          <div style="display:flex;align-items:flex-end"><label class="check" for="recurring"><input id="recurring" type="checkbox" checked> Recurring billing</label></div>
+        </div>
+        <div>
+          <label for="when">Declined at (merchant local time)</label>
+          <input id="when" type="datetime-local" value="2026-11-24T14:30">
+        </div>
+      </form>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <div id="verdict" class="verdict"></div>
+      <div class="stats" id="stats"></div>
+      <h3>Chance a retry is approved, by retry delay</h3>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span class="sw" style="background:var(--accent)"></span>Recommended &nbsp; <span class="sw" style="background:var(--base)"></span>Other delays</div>
+    </div>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2>Does the recommendation actually help?</h2>
+  <p class="sub">Test set: the last 2.5 months of a year of simulated declines, held out until the final evaluation. Each policy is scored against the simulator's true approval probabilities, so recovery numbers are expected values, not noisy samples.</p>
+  <div class="card" style="margin-bottom:16px">
+    <p class="headline" id="headline">Loading results…</p>
+    <div class="bars" id="policybars"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Model comparison (held-out period)</h3>
+      <div class="scroll"><table id="modeltable"></table></div>
+      <p class="note" style="margin:10px 0 0">The oracle row uses the simulator's own probabilities. It is the ceiling nothing can beat, and the model sits close to it because the simulated world is simple. Real issuer data would leave a larger gap.</p>
+    </div>
+    <div class="card">
+      <h3>Calibration</h3>
+      <p class="note" style="margin:0 0 8px">Predicted probability vs. observed approval rate, in ten equal-sized buckets. Points on the diagonal mean a "30%" score really approves about 30% of the time.</p>
+      <svg id="cal" viewBox="0 0 340 340" role="img" aria-label="Calibration plot" style="width:100%;max-width:380px;display:block"></svg>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>Where the gain comes from</h3>
+      <div class="scroll"><table id="codetable"></table></div>
+      <p class="note" style="margin:10px 0 0">Expected approval rate per decline reason. Timing helps most for insufficient funds and limit declines. Hard declines (expired, lost or stolen) do not recover whatever the timing, so the best move there is to skip the retry.</p>
+    </div>
+    <div class="card">
+      <h3>What drives the score</h3>
+      <p class="note" style="margin:0 0 8px">Drop in AUC when a feature is shuffled (permutation importance, held-out data).</p>
+      <div class="bars" id="imp"></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <h2>How it works</h2>
+  <p class="sub">Four steps, all in Python with scikit-learn. The trained trees ship with this page as JSON, and the scoring runs in your browser.</p>
+  <div class="pipeline">
+    <div class="card"><div class="stepno">01</div><h3>Simulate</h3><p>200,000 declines across eight decline reasons, five merchant types and three card types, each retried once at a delay drawn from a naive historical policy.</p></div>
+    <div class="card"><div class="stepno">02</div><h3>Train</h3><p>Histogram gradient boosting on 28 features, including retry day of month, hour and a payday-window flag. Chosen against four other models on a validation window, then scored once on a later test window.</p></div>
+    <div class="card"><div class="stepno">03</div><h3>Score every delay</h3><p>For one decline, build the same features at ten retry delays from 1 hour to 14 days and score each one with the model.</p></div>
+    <div class="card"><div class="stepno">04</div><h3>Decide</h3><p>Pick the delay with the highest approval chance. If even the best delay is under 3%, recommend no retry and a request for a new payment method.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Limits to keep in mind</h3>
+    <ul class="plain">
+      <li><strong>The data is synthetic.</strong> The relationships (payday effects, fast recovery from issuer outages, near-zero recovery on hard declines) are assumptions based on common payments behavior, not real issuer data. Treat the numbers as a demonstration of method.</li>
+      <li><strong>Real logs are biased.</strong> In production, past retries were sent on a fixed schedule, so the model only sees outcomes at delays someone chose. A randomized slice of retry timing is needed to estimate the effect of timing without that bias.</li>
+      <li><strong>Network and regulatory rules apply.</strong> Card networks and regulators limit how often and how long a declined payment can be retried. A real system would enforce those rules before the model's recommendation.</li>
+      <li><strong>Feature importance, not SHAP.</strong> The build environment had no SHAP package, so importance comes from permutation tests.</li>
+    </ul>
+  </div>
+</section>
+<footer>Full write-up in the GitHub repository · Python · scikit-learn · NumPy · pandas · JavaScript inference. All data on this page is simulated.</footer>
+</div>
+
+<script>
+const CODES={
+  insufficient_funds:"51 · Insufficient funds", do_not_honor:"05 · Do not honor (generic soft decline)",
+  issuer_unavailable:"91 · Issuer or switch unavailable", exceeds_limit:"61 · Exceeds limit",
+  cvv_mismatch:"N7 · CVV2 mismatch", expired_card:"54 · Expired card",
+  lost_stolen:"41/43 · Lost or stolen card", suspected_fraud:"59 · Suspected fraud"};
+const DELAYS=[1,3,6,12,24,48,72,120,168,336];
+const PAYDAY=new Set([1,2,15,16,30,31]);
+const NO_RETRY_BELOW=0.03;
+const DAY=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=id=>document.getElementById(id);
+let MODEL=null, RES=null;
+
+function pad(n){return String(n).padStart(2,"0")}
+function pct(x,d=1){return (x*100).toFixed(d)+"%"}
+function money(x){return "$"+Math.round(x).toLocaleString("en-US")}
+function delayLabel(h){return h<24?h+"h":(h/24)+"d"}
+function fmtDate(ms){const d=new Date(ms);return DAY[(d.getUTCDay()+6)%7]+" "+MON[d.getUTCMonth()]+" "+d.getUTCDate()+", "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
+
+function predictProb(x){
+  let s=MODEL.baseline;
+  for(const t of MODEL.trees){
+    let i=0;
+    while(!t.leaf[i]){ i = (x[t.f[i]]<=t.t[i]) ? t.l[i] : t.r[i]; }
+    s+=t.v[i];
+  }
+  return 1/(1+Math.exp(-s));
+}
+function features(inp,delay){
+  const base=inp.ts, retry=base+delay*3600000, d0=new Date(base), d1=new Date(retry);
+  const v={
+    amount:inp.amount,is_recurring:inp.recurring?1:0,customer_tenure_months:inp.tenure,prior_retries:inp.prior,
+    delay_hours:delay,decline_hour:d0.getUTCHours(),decline_dow:(d0.getUTCDay()+6)%7,decline_dom:d0.getUTCDate(),
+    retry_hour:d1.getUTCHours(),retry_dow:(d1.getUTCDay()+6)%7,retry_dom:d1.getUTCDate(),
+    retry_is_payday:PAYDAY.has(d1.getUTCDate())?1:0};
+  return MODEL.features.map(n=>{
+    if(n in v) return v[n];
+    const k=n.indexOf("="), col=n.slice(0,k), lv=n.slice(k+1);
+    const src={decline_code:inp.code,merchant_category:inp.merchant,card_type:inp.card}[col];
+    return src===lv?1:0;
+  });
+}
+function readInputs(){
+  const w=$("when").value; if(!w) return null;
+  const [dp,tp]=w.split("T"), [Y,M,D]=dp.split("-").map(Number), [h,m]=tp.split(":").map(Number);
+  const amount=parseFloat($("amount").value), tenure=parseInt($("tenure").value,10);
+  if(!(amount>0)||isNaN(tenure)) return null;
+  return {code:$("code").value,amount:Math.min(Math.max(amount,1),5000),merchant:$("merchant").value,card:$("card").value,
+    prior:parseInt($("prior").value,10),tenure:Math.max(tenure,0),recurring:$("recurring").checked,ts:Date.UTC(Y,M-1,D,h,m)};
+}
+
+function render(){
+  if(!MODEL) return;
+  const inp=readInputs(); if(!inp) return;
+  const ps=DELAYS.map(d=>predictProb(features(inp,d)));
+  let bi=0; ps.forEach((p,i)=>{if(p>ps[bi]) bi=i});
+  const best=ps[bi], i24=DELAYS.indexOf(24), p24=ps[i24];
+  const v=$("verdict");
+  if(best<NO_RETRY_BELOW){
+    v.className="verdict stop";
+    v.innerHTML='<div class="tag">Recommendation</div><div class="big">Do not retry</div><p>Even the best timing gives only a '+pct(best)+' chance of approval. Ask the customer for a new payment method instead.</p>';
+  }else{
+    v.className="verdict";
+    const lift=best-p24;
+    v.innerHTML='<div class="tag">Recommendation</div><div class="big">Retry in '+delayLabel(DELAYS[bi])+' · '+fmtDate(inp.ts+DELAYS[bi]*3600000)+'</div><p>'+
+      (DELAYS[bi]===24?'A next-day retry is already the best of the ten options.':
+       (lift>=0?'That is '+(lift*100).toFixed(1)+' points better than retrying after 24 hours ('+pct(p24)+').':'Compared with a 24-hour retry ('+pct(p24)+'), this timing is the strongest the model found.'))+'</p>';
+  }
+  $("stats").innerHTML=
+    '<div class="stat"><div class="k">Approval chance, best timing</div><div class="v">'+pct(best)+'</div></div>'+
+    '<div class="stat"><div class="k">Expected recovery</div><div class="v">'+money(best*inp.amount).replace("$0","$0")+'</div></div>'+
+    '<div class="stat"><div class="k">Approval chance at 24h</div><div class="v">'+pct(p24)+'</div></div>';
+  const mx=Math.max(0.1,Math.min(1,Math.ceil(best*10)/10+0.05));
+  $("bars").innerHTML=DELAYS.map((d,i)=>
+    '<div class="bar'+(i===bi&&best>=NO_RETRY_BELOW?' best':'')+'"><div class="name">'+delayLabel(d)+'</div>'+
+    '<div class="track"><div class="fill" style="width:'+(ps[i]/mx*100).toFixed(1)+'%"></div></div>'+
+    '<div class="pct">'+pct(ps[i])+'<span class="when">'+fmtDate(inp.ts+d*3600000)+'</span></div></div>').join("");
+}
+
+/* ---------- static evidence ---------- */
+function barRows(el,rows,max,fmt,bestIdx){
+  el.innerHTML=rows.map((r,i)=>'<div class="bar'+(i===bestIdx?' best':'')+'" style="grid-template-columns:170px minmax(0,1fr) 64px"><div class="name" style="white-space:normal;line-height:1.25">'+r[0]+'</div><div class="track"><div class="fill" style="width:'+(r[1]/max*100).toFixed(1)+'%"></div></div><div class="pct">'+fmt(r[1])+'</div></div>').join("");
+}
+function renderResults(){
+  const P=RES.policy, tot=RES.policy_total_declined_amount;
+  const f24=P["Retry at 24h (fixed)"], mod=P["Model-picked delay"];
+  const dollars=mod.recovered_amount/f24.recovered_amount-1;
+  $("headline").innerHTML='Model-picked timing recovers <em>'+pct(mod.recovery_rate)+'</em> of declines, against '+pct(f24.recovery_rate)+' for a fixed 24-hour retry: about <em>'+Math.round(dollars*100)+'% more declined dollars</em> recovered.';
+  const order=["Retry at 1h (fixed)","Retry at 24h (fixed)","Retry at 72h (fixed)","Model-picked delay","Oracle best delay"];
+  const rows=order.map(k=>[k.replace(" (fixed)"," (fixed)").replace("Oracle best delay","Oracle best delay (ceiling)"),P[k].recovery_rate]);
+  barRows($("policybars"),rows,0.5,x=>pct(x),3);
+
+  const M=RES.models, mk=Object.keys(M);
+  $("modeltable").innerHTML='<tr><th>Model</th><th class="n">AUC</th><th class="n">PR-AUC</th><th class="n">Log loss</th><th class="n">Brier</th></tr>'+
+    mk.map(k=>'<tr'+(k.indexOf("this app")>0?' class="hl"':'')+'><td>'+k+'</td><td class="n">'+M[k].auc.toFixed(3)+'</td><td class="n">'+M[k].pr_auc.toFixed(3)+'</td><td class="n">'+M[k].logloss.toFixed(3)+'</td><td class="n">'+M[k].brier.toFixed(3)+'</td></tr>').join("");
+
+  $("codetable").innerHTML='<tr><th>Decline reason</th><th class="n">Fixed 24h</th><th class="n">Model</th><th class="n">Typical delay</th></tr>'+
+    RES.by_code.map(r=>'<tr><td>'+(CODES[r.code]||r.code).split(" · ")[1]+'</td><td class="n">'+pct(r.fixed24)+'</td><td class="n">'+pct(r.model)+'</td><td class="n">'+delayLabel(r.median_best_delay_h)+'</td></tr>').join("");
+
+  const imp=RES.importance.slice(0,8), im=imp[0].auc_drop;
+  const nice=n=>{const [a,b]=n.split("=");const map={decline_code:"Reason",card_type:"Card",merchant_category:"Merchant"};
+    if(b) return (map[a]||a)+": "+b.replace(/_/g," ");
+    return {amount:"Amount",prior_retries:"Failed retries so far",retry_is_payday:"Retry lands near payday",delay_hours:"Retry delay",retry_dom:"Retry day of month"}[a]||a.replace(/_/g," ");};
+  barRows($("imp"),imp.map(r=>[nice(r.feature),r.auc_drop]),im*1.05,x=>x.toFixed(3),-1);
+
+  // calibration plot
+  const S=340,pd=38,W=S-pd-12, c=RES.calibration;
+  const X=v=>pd+v*W, Y=v=>S-pd-v*W; let g='';
+  [0,.25,.5,.75,1].forEach(t=>{
+    g+='<line x1="'+X(0)+'" x2="'+X(1)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="var(--line)"/>';
+    g+='<text x="'+(pd-6)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+Math.round(t*100)+'</text>';
+    g+='<text x="'+X(t)+'" y="'+(S-pd+16)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+Math.round(t*100)+'</text>';});
+  g+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(1)+'" y2="'+Y(1)+'" stroke="var(--base)" stroke-dasharray="4 4"/>';
+  g+='<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+c.map(r=>X(r.predicted)+','+Y(r.actual)).join(' ')+'"/>';
+  g+=c.map(r=>'<circle cx="'+X(r.predicted)+'" cy="'+Y(r.actual)+'" r="4" fill="var(--accent)"/>').join('');
+  g+='<text x="'+(X(.5))+'" y="'+(S-6)+'" text-anchor="middle" font-size="11" fill="var(--muted)">Predicted approval rate (%)</text>';
+  g+='<text transform="translate(11,'+Y(.5)+') rotate(-90)" text-anchor="middle" font-size="11" fill="var(--muted)">Observed (%)</text>';
+  $("cal").innerHTML=g;
+}
+
+const PRESETS={
+  funds:{code:"insufficient_funds",amount:62,merchant:"subscription",card:"debit",prior:0,tenure:14,recurring:true,when:"2026-11-24T14:30"},
+  outage:{code:"issuer_unavailable",amount:240,merchant:"ecommerce",card:"credit",prior:0,tenure:30,recurring:false,when:"2026-11-27T20:10"},
+  soft:{code:"do_not_honor",amount:35,merchant:"gaming",card:"credit",prior:1,tenure:8,recurring:false,when:"2026-12-03T02:45"},
+  expired:{code:"expired_card",amount:19,merchant:"subscription",card:"credit",prior:0,tenure:40,recurring:true,when:"2026-12-05T09:00"}};
+function applyPreset(k){const p=PRESETS[k];
+  $("code").value=p.code;$("amount").value=p.amount;$("merchant").value=p.merchant;$("card").value=p.card;
+  $("prior").value=p.prior;$("tenure").value=p.tenure;$("recurring").checked=p.recurring;$("when").value=p.when;render();}
+
+$("code").innerHTML=Object.entries(CODES).map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.preset)));
+document.querySelectorAll("#f select,#f input").forEach(el=>el.addEventListener("input",render));
+
+Promise.all([fetch("model.json").then(r=>r.json()),fetch("results.json").then(r=>r.json())]).then(([m,r])=>{
+  MODEL=m;RES=r;render();renderResults();
+}).catch(()=>{$("verdict").innerHTML='<div class="big">Model files did not load</div><p>Reload the page to try again.</p>';});
+</script>
+</body>
+</html>

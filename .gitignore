@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+data/synthetic_declines.csv
+.DS_Store
