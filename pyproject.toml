@@ -1,0 +1,25 @@
+[project]
+name = "payment-decline-recovery"
+version = "0.1.0"
+description = "ML model that recommends when (or whether) to retry a declined card payment: EDA, benchmarks, model selection, static demo and a production path."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+# Only needed for the real-time API in production/serving/app.py (batch scoring needs none of these).
+api = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2.6",
+]
+
+[tool.uv]
+# This repo is a set of scripts, not an installable package, so uv should not try to build it.
+package = false

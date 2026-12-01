@@ -3,9 +3,9 @@
 NOTE: written for FastAPI but NOT run in the build environment (FastAPI was not installable there).
 The decision logic it calls is covered by tests/ ; test this wrapper in your own environment first:
 
-  pip install -r requirements-prod.txt
-  uvicorn app:app --app-dir serving --port 8080
-  curl -s localhost:8080/v1/recommend -H 'content-type: application/json' -d @sample/one_decline.json
+  uv sync --extra api            (from the repo root)
+  uv run uvicorn app:app --app-dir production/serving --port 8080
+  curl -s localhost:8080/v1/recommend -H 'content-type: application/json' -d @production/sample/one_decline.json
 """
 import os
 import sys

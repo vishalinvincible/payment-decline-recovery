@@ -39,16 +39,20 @@ flowchart LR
 ## Try it
 
 ```bash
-# from the repo root
-python -m unittest discover -s production/tests                      # 18 tests
+# from the repo root, after `uv sync` (see the main README)
+uv run python -m unittest discover -s production/tests                      # 18 tests
 
-python production/serving/batch_score.py \
+uv run python production/serving/batch_score.py \
    --input production/sample/new_declines.csv \
    --output /tmp/out/schedule.csv --log /tmp/out/decisions.jsonl --mode shadow
 
-python production/experiments/off_policy_eval.py                      # about 2 minutes
-python production/experiments/ab_test_design.py
-python production/monitoring/monitor.py --demo
+uv run python production/experiments/off_policy_eval.py                      # about 2 minutes
+uv run python production/experiments/ab_test_design.py
+uv run python production/monitoring/monitor.py --demo
+
+# optional real-time API (untested, see the table above)
+uv sync --extra api
+uv run uvicorn app:app --app-dir production/serving --port 8080
 ```
 
 ## What the experiments showed

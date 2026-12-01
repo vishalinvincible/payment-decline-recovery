@@ -99,15 +99,24 @@ Works for small ensembles. For large models use a server (`production/serving/ap
 
 ## 4. Setup and what was tested
 
+Use a project-local virtual environment managed by [uv](https://docs.astral.sh/uv/), so the environment is isolated and exact.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt            # numpy, pandas, scikit-learn, matplotlib, scipy
-python src/eda.py && python src/model_selection.py && python src/train_final.py
+git clone https://github.com/vishalinvincible/payment-decline-recovery && cd payment-decline-recovery
+uv sync                                    # builds .venv from pyproject.toml and uv.lock
+uv run python src/eda.py && uv run python src/model_selection.py && uv run python src/train_final.py
 node tests/check_js_parity.js              # Node 18+
-python -m unittest discover -s production/tests
+uv run python -m unittest discover -s production/tests
 ```
 
-- Built and tested with Python 3.13, scikit-learn 1.9, NumPy 2.5, pandas 3.0, Matplotlib 3.11, SciPy 1.18 and Node 22. `requirements.txt` states looser minimums that were **not** tested, so pin versions if reproducibility matters.
+For your own copy:
+1. Rename the project and edit the dependency list in `pyproject.toml`. It is the only place dependencies are declared.
+2. Add packages with `uv add <package>` (this updates `uv.lock`), never with `pip install`.
+3. Commit `pyproject.toml`, `.python-version` and `uv.lock`. The lockfile is what makes your results reproducible.
+4. In CI, use `uv sync --locked` so a stale lockfile fails the build.
+
+Notes:
+- The author's environment was Python 3.13, scikit-learn 1.9, NumPy 2.5, pandas 3.0, Matplotlib 3.11, SciPy 1.18 and Node 22. The version bounds in `pyproject.toml` are looser minimums that were **not** tested individually, and the lockfile is the reproducible record.
 - `train_final.py` exports trees from scikit-learn's private `_predictors` attribute. It may change between versions, which is why the parity tests exist. If they fail after an upgrade, fix the export first.
 - LightGBM, XGBoost and SHAP were not available when this was built. If you have them, they are good upgrades (tree export differs, and SHAP replaces permutation importance).
 - The scripts are deterministic (fixed seeds) and take a few minutes in total.
@@ -123,6 +132,7 @@ python -m unittest discover -s production/tests
 | Training only on a business rule's logs | Add a small randomized exploration slice (README section 9, `production/README.md`) |
 | Two copies of feature logic drifting apart | One definition plus a parity test |
 | Trusting the model on unseen inputs | Reject unknown levels and out-of-range values before scoring |
+| Unpinned, shared Python environment | A project `.venv` from `uv sync` plus a committed `uv.lock` |
 | Calling simulated results real | Say "synthetic" in the title block of the README and on the demo page |
 
 ## 6. Before you publish it

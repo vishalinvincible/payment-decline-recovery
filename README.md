@@ -319,15 +319,21 @@ A merchant system would not use a web page. **A worked, tested implementation of
 
 ## 11. Reproduce it
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+The environment is managed with [uv](https://docs.astral.sh/uv/). `pyproject.toml` declares the dependencies, `.python-version` pins the interpreter (3.13), and `uv.lock` pins every package to an exact version, so you get the same environment as the author.
 
-python src/eda.py              # figures -> docs/figures/eda_*.png
-python src/model_selection.py  # benchmarks, tuning, selection -> reports/ + docs/figures/model_selection.png
-python src/train_final.py      # refit, test once, export docs/model.json + results.json
-node tests/check_js_parity.js  # browser scorer matches scikit-learn
+```bash
+# one-time: install uv  (see https://docs.astral.sh/uv/getting-started/installation/)
+git clone https://github.com/vishalinvincible/payment-decline-recovery && cd payment-decline-recovery
+uv sync                                         # creates .venv and installs the locked versions
+
+uv run python src/eda.py                        # figures -> docs/figures/eda_*.png
+uv run python src/model_selection.py            # benchmarks, tuning, selection -> reports/ + docs/figures/model_selection.png
+uv run python src/train_final.py                # refit, test once, export docs/model.json + results.json
+node tests/check_js_parity.js                   # browser scorer matches scikit-learn (Node 18+)
+uv run python -m unittest discover -s production/tests
 ```
+
+`uv run` always uses the project's `.venv`, so there is no need to activate it. For the optional real-time API, add `--extra api` to `uv sync`.
 
 Everything is seeded and deterministic. Total runtime is a few minutes on a laptop.
 
@@ -336,6 +342,7 @@ Everything is seeded and deterministic. Total runtime is a few minutes on a lapt
 Want to reuse this for a different problem? See **[REPLICATE.md](REPLICATE.md)**.
 
 ```
+pyproject.toml, uv.lock     dependencies and exact pinned versions (managed with uv)
 src/
   simulator.py            synthetic decline data + true approval probability
   common.py               loading, features, time-based split

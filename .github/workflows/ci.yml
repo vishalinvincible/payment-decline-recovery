@@ -7,11 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+      - uses: astral-sh/setup-uv@v5
+      - name: Create the project environment
+        # Once uv.lock is committed, change this to `uv sync --locked` so a stale lockfile fails the build.
+        run: uv sync
       - name: Browser scorer matches scikit-learn
         run: node tests/check_js_parity.js
-      - name: Install test dependencies
-        run: pip install numpy pandas
       - name: Production tests (features, scorer, rules, decisions, SQL, monitoring)
-        run: python -m unittest discover -s production/tests -v
+        run: uv run python -m unittest discover -s production/tests -v

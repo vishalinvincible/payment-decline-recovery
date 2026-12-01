@@ -1,9 +1,0 @@
-# Batch scoring needs only the standard library. These are for the API and the monitoring/experiment scripts.
-fastapi>=0.110
-uvicorn>=0.29
-pydantic>=2.6
-numpy>=1.26
-pandas>=2.1
-scikit-learn>=1.4
-scipy>=1.11
-matplotlib>=3.8
