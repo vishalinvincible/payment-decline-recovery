@@ -107,7 +107,7 @@ for j, dly in enumerate(delays):
         mats[k][:, j] = m.predict_proba(with_interactions(X) if inter else X)[:, 1]
 idx24 = list(delays).index(24)
 policy = {"Fixed 24h retry (business benchmark)": float(true_mat[:, idx24].mean()),
-          "Oracle best delay (ceiling)": float(true_mat.max(1).mean())}
+          "Oracle (best possible)": float(true_mat.max(1).mean())}
 for k, M in mats.items():
     policy[k] = float(true_mat[np.arange(len(base)), M.argmax(1)].mean())
 for k in rows:
@@ -117,7 +117,7 @@ print(f"\n{'model':42s} {'AUC':>6} {'PR-AUC':>7} {'logloss':>8} {'Brier':>7} {'p
 for k in rows:
     r = rows[k]; pv = "" if r["policy_recovery"] is None else f"{r['policy_recovery']:.3f}"
     print(f"{k:42s} {r['auc']:6.3f} {r['pr_auc']:7.3f} {r['logloss']:8.4f} {r['brier']:7.4f} {pv:>7}")
-print("fixed 24h policy: %.3f   oracle: %.3f" % (policy["Fixed 24h retry (business benchmark)"], policy["Oracle best delay (ceiling)"]))
+print("fixed 24h policy: %.3f   oracle: %.3f" % (policy["Fixed 24h retry (business benchmark)"], policy["Oracle (best possible)"]))
 
 # ---------- decision rule ----------
 # 1) lowest validation log loss is best.  2) Any model whose paired-bootstrap 95% CI for the

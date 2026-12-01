@@ -52,7 +52,7 @@
  },
  "policy_validation": {
   "Fixed 24h retry (business benchmark)": 0.3502510299170004,
-  "Oracle best delay (ceiling)": 0.41703341746802536,
+  "Oracle (best possible)": 0.41703341746802536,
   "M1 Logistic regression": 0.3763088060154698,
   "M2 Logistic + hand-built interactions": 0.4136934286508507,
   "M3 Random forest": 0.4044224341133969,
@@ -84,7 +84,7 @@
   "M3 Random forest": {
    "mean_gap": 0.004645614879290861,
    "ci95": [
-    0.0033005730990074856,
+    0.003300573099007485,
     0.005880947228587839
    ],
    "tied": false

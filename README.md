@@ -9,7 +9,7 @@ A machine-learning model scores ten possible retry times for each declined trans
 
 ## Results at a glance
 
-| | Fixed 24h retry (benchmark) | This model | Ceiling (oracle) |
+| | Fixed 24h retry (benchmark) | This model | Oracle (best possible timing) |
 |---|---|---|---|
 | Declines recovered (test period) | 35.1% | **41.4%** | 41.8% |
 | Declined dollars recovered | $997K | **$1,236K** (+23.9%) | $1,252K |
@@ -32,6 +32,7 @@ A machine-learning model scores ten possible retry times for each declined trans
 10. [Limitations](#10-limitations)
 11. [Reproduce it](#11-reproduce-it)
 12. [Repo map](#12-repo-map)
+13. [Replicate this for your own problem](REPLICATE.md)
 
 ---
 
@@ -164,9 +165,17 @@ A model needs something to beat. We use two kinds.
 | Policy | Recovery (validation) |
 |---|---|
 | **Fixed 24h retry for everything** | **35.0%** |
-| Oracle: pick the truly best delay for each decline | 41.7% (the most any model could get) |
+| Oracle: pick the truly best delay for each decline | 41.7% (best possible with these features and these ten delays) |
 
 The fixed 24-hour retry is the realistic status quo. The gap between 35.0% and 41.7% is the **prize on the table**.
+
+**What "oracle" means, and does not mean.** The oracle is a reference policy that knows the *true* approval probability of every decline at every one of the ten delays and always picks the highest. It is only possible here because the data is simulated, so the true probabilities are known. Real data never provides them.
+
+- It is the best an *expected-value* policy can do using these features and these ten delays. No such policy can beat it on average.
+- It is not clairvoyant. It knows the odds, not which individual retries will succeed, so its AUC of 0.869 is limited by randomness.
+- It is not an absolute limit. A finer delay grid (for example "6 a.m. on payday") or more informative features could score higher, and in any single sample a policy can beat it by luck.
+
+The model's progress is best read as a share of the achievable gain: it gets 6.3 of a possible 6.7 points over the fixed 24-hour retry (about 94%) on the test period.
 
 ## 7. Model selection: how we landed on the winner
 
@@ -301,7 +310,7 @@ A merchant system would not use a web page. **A worked, tested implementation of
 ## 10. Limitations
 
 - **The data is simulated.** Every effect in it is an assumption. The model recovering those effects shows the pipeline works. It does not show these effects exist in your data.
-- **The model is close to the ceiling because the world is simple.** Real declines depend on many unobserved things, so expect a bigger gap to the oracle.
+- **The model is close to the oracle because the simulated world is simple.** The oracle is a simulation-only reference (see section 6). Real declines depend on many unobserved things, and real data has no oracle at all, so judge a real model by an A/B test, not by distance to a ceiling.
 - **Selection bias in real logs.** Historical retries followed a schedule, so outcomes at unused delays are missing, and the model could mistake the schedule's choices for causal effects. Randomized retry timing is the fix.
 - **One retry per row.** The simulator gives each decline a single retry. Real recovery is a sequence, and the best first retry affects the best second one.
 - **Costs are not modeled.** The policy maximizes recovery. A production objective would include per-attempt fees and customer friction.
@@ -323,6 +332,8 @@ node tests/check_js_parity.js  # browser scorer matches scikit-learn
 Everything is seeded and deterministic. Total runtime is a few minutes on a laptop.
 
 ## 12. Repo map
+
+Want to reuse this for a different problem? See **[REPLICATE.md](REPLICATE.md)**.
 
 ```
 src/

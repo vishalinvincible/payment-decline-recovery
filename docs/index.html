@@ -174,7 +174,7 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:13px}
     <div class="card">
       <h3>Model comparison (held-out period)</h3>
       <div class="scroll"><table id="modeltable"></table></div>
-      <p class="note" style="margin:10px 0 0">The oracle row uses the simulator's own probabilities. It is the ceiling nothing can beat, and the model sits close to it because the simulated world is simple. Real issuer data would leave a larger gap.</p>
+      <p class="note" style="margin:10px 0 0">The oracle row uses the simulator's own true probabilities, which real data never provides. It is the best an expected-value policy can do with these features and these ten delays, and the model sits close to it because the simulated world is simple. Real issuer data would leave a larger gap.</p>
     </div>
     <div class="card">
       <h3>Calibration</h3>
@@ -307,7 +307,7 @@ function renderResults(){
   const dollars=mod.recovered_amount/f24.recovered_amount-1;
   $("headline").innerHTML='Model-picked timing recovers <em>'+pct(mod.recovery_rate)+'</em> of declines, against '+pct(f24.recovery_rate)+' for a fixed 24-hour retry: about <em>'+Math.round(dollars*100)+'% more declined dollars</em> recovered.';
   const order=["Retry at 1h (fixed)","Retry at 24h (fixed)","Retry at 72h (fixed)","Model-picked delay","Oracle best delay"];
-  const rows=order.map(k=>[k.replace(" (fixed)"," (fixed)").replace("Oracle best delay","Oracle best delay (ceiling)"),P[k].recovery_rate]);
+  const rows=order.map(k=>[k.replace(" (fixed)"," (fixed)").replace("Oracle best delay","Oracle (best possible)"),P[k].recovery_rate]);
   barRows($("policybars"),rows,0.5,x=>pct(x),3);
 
   const M=RES.models, mk=Object.keys(M);
